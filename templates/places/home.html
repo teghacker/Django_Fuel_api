@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row mb-3">
+  <div class="col-md-12">
+    <div class="card p-3">
+      <form method="get" class="row g-2">
+
+        <!-- Category -->
+        <div class="col-md-3">
+          <select name="category" class="form-select">
+            <option value="">---Category---</option>
+            {% for c in categories %}
+            <option value="{{ c.slug }}" {% if c.slug == selected_category %}selected{% endif %}>
+              {{ c.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Region -->
+        <div class="col-md-3">
+          <select name="region" class="form-select">
+            <option value="">---Region---</option>
+            {% for r in regions %}
+            <option value="{{ r }}" {% if r == selected_region %}selected{% endif %}>
+              {{ r }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- District -->
+        <div class="col-md-3">
+          <select name="district" class="form-select">
+            <option value="">---District---</option>
+            {% for d in districts %}
+            <option value="{{ d }}" {% if d == selected_district %}selected{% endif %}>
+              {{ d }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Search -->
+        <div class="col-md-3">
+          <input name="q" class="form-control" placeholder="Search name/address" value="{{ request.GET.q }}">
+        </div>
+
+        <!-- Sort -->
+        <div class="col-md-3">
+          <select name="sort" class="form-select">
+            <option value="">Sort</option>
+            <option value="rating_desc" {% if request.GET.sort == 'rating_desc' %}selected{% endif %}>
+              Top rating
+            </option>
+          </select>
+        </div>
+
+        <!-- Button -->
+        <div class="col-md-2">
+          <button class="btn btn-primary w-100">Search</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- Results -->
+<div class="row">
+  {% for p in places %}
+  <div class="col-md-6 mb-3">
+    <a href="{% url 'place_detail' p.pk %}" class="text-decoration-none text-dark">
+      <div class="card p-3 shadow-sm">
+        <div class="d-flex justify-content-between">
+          <h5>{{ p.name }}</h5>
+          <small>{{ p.region }} / {{ p.district }}</small>
+        </div>
+
+        <p class="mb-1">
+          <a href="{{ p.address }}" target="_blank" rel="noopener noreferrer">location</a>
+        </p>
+
+        <div class="d-flex justify-content-between align-items-center">
+          <div><strong>Rating:</strong> {{ p.average_rating|default:"—" }}</div>
+
+          <div class="small">
+            Details:
+            {% for k,v in p.details.items %}
+              <span class="badge bg-secondary">{{ k }}{% if v %}: {{ v }}{% endif %}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+  <div class="col-12"><p>No results</p></div>
+  {% endfor %}
+</div>
+
+{% endblock %}
